@@ -172,6 +172,8 @@ export function Settings({
             </label>
           ))}
         </section>
+        {!import.meta.env.VITE_DEMO_ONLY && (
+        <>
         <section className="card">
           <h2>
             <ShieldCheck size={21} /> Your notes and privacy
@@ -278,6 +280,8 @@ export function Settings({
             A notebook for home observations, not an emergency monitoring service.
           </p>
         </section>
+        </>
+        )}
       </div>
     </>
   );

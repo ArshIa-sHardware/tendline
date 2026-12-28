@@ -206,7 +206,7 @@ export function Workspace({
           {demo && (
             <div className="demo-banner">
               <span>
-                <strong>Demo mode.</strong> Practice with fictional notes; changes reset when you reload.
+                <strong>Demo mode.</strong> Made-up notes only. Please don’t type real health details. Reloading resets it.
               </span>
               {!import.meta.env.VITE_DEMO_ONLY && <button onClick={exitDemo}>Sign in →</button>}
             </div>

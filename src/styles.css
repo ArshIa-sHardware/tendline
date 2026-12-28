@@ -2176,6 +2176,7 @@ details > summary {
 }
 
 /* ---- phone-first daybook ---- */
+.demo-banner button:empty { display: none; }
 :root, :root[data-theme='light'] { --bg: #faf6ec; --surface: #fffdf7; --surface-alt: #f0eee0; }
 h1, h2 { font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif; }
 main section { border-top: 1px solid var(--line); padding-block: 0.9rem; }

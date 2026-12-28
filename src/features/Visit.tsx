@@ -24,7 +24,7 @@ export function Visit({
       await navigator.clipboard.writeText(text);
       setStatus('Visit note copied.');
     } catch {
-      setStatus('Select the visit note below and copy it, or download the text file.');
+      setStatus('Select the visit note below and copy it.');
     }
   }
   return (
@@ -175,13 +175,16 @@ export function Visit({
             onChange={(e) => setEdited(e.target.value)}
           />
           <div className="button-row">
+            {!import.meta.env.VITE_DEMO_ONLY && (
             <button className="button secondary" onClick={() => window.print()}>
               Print visit note
             </button>
+            )}
             <button className="button primary" onClick={() => void copy()}>
               <Copy size={18} />
               Copy visit note
             </button>
+            {!import.meta.env.VITE_DEMO_ONLY && (
             <button
               className="button secondary"
               onClick={() => download(`tendline-visit-${dayKey()}.txt`, text)}
@@ -189,6 +192,7 @@ export function Visit({
               <Download size={18} />
               Download text
             </button>
+            )}
           </div>
           <p className="fine-print">
             Edits to this draft are included when you copy or download. Save questions above to keep
