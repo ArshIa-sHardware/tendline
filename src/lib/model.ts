@@ -86,6 +86,8 @@ export const KIND_LABEL = {
   bm: 'Bowel movement',
   lax: 'Took a laxative',
   moment: 'Moment',
+  meal: 'Ate a meal',
+  skip: 'Skipped a dose',
 };
 export const pad = (n: number) => String(n).padStart(2, '0');
 export const dayKey = (d = new Date()) =>
@@ -175,7 +177,7 @@ export const entrySchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     ...common,
-    kind: z.enum(['dose', 'doze', 'bm', 'lax']),
+    kind: z.enum(['dose', 'doze', 'bm', 'lax', 'meal', 'skip']),
     medication: medicationDetailsSchema.optional(),
     t: z.iso.datetime({ offset: true }),
   }),
@@ -208,6 +210,18 @@ export const notebookSchema = z
     appointments: z.array(appointmentSchema).max(5000).default([]),
     questions: z.string().max(50000).default(''),
     priorities: z.array(z.string().max(100)).max(20).default([]),
+    schedule: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(128),
+          name: z.string().trim().min(1).max(200),
+          amount: z.string().trim().min(1).max(100),
+          times: z.array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)).min(1).max(12),
+        }),
+      )
+      .max(30)
+      .default([]),
+    tracking: z.record(z.string(), z.boolean()).default({}),
     larger: z.boolean().default(false),
     highContrast: z.boolean().optional(),
     reduceMotion: z.boolean().optional(),
@@ -254,6 +268,8 @@ export const freshState = (): Notebook => ({
   appointments: [],
   questions: '',
   priorities: [],
+  schedule: [],
+  tracking: {},
   larger: false,
   example: false,
   started: true,
@@ -297,6 +313,8 @@ export function summarize(e: Entry): string {
     ]
       .filter(Boolean)
       .join(' · ');
+  if (e.kind === 'skip')
+    return `Skipped ${e.medication ? `${e.medication.name}, ${e.medication.amount}` : 'a dose'}`;
   if (e.kind !== 'night' && e.kind !== 'check')
     return e.medication
       ? `${e.medication.name}${e.medication.strength ? ` (${e.medication.strength})` : ''} · ${e.medication.amount}${e.medication.note ? ` · ${e.medication.note}` : ''}`

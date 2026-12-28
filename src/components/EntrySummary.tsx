@@ -17,6 +17,8 @@ export function EntrySummary({ entry, compact = false }: { entry: Entry; compact
         ].map(([k, v]) => v && <p key={k}><strong>{k}:</strong> {v}</p>)}
       </div>
     );
+  if (entry.kind === 'skip')
+    return <p className="event-label">Skipped {entry.medication?.name ?? 'a dose'}</p>;
   if (entry.kind !== 'night' && entry.kind !== 'check')
     return entry.medication ? (
       <div>

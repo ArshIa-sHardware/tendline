@@ -283,7 +283,7 @@ export function Workspace({
                   busy={locked}
                 />
               )}
-              {view === 'home' && <Home notebook={n} who={who} go={go} />}
+              {view === 'home' && <Home notebook={n} who={who} go={go} save={save} busy={locked} />}
               {view === 'appointments' && <Appointments notebook={n} save={save} busy={locked} />}
               {view === 'sleep' && <Sleep notebook={n} who={who} save={save} busy={locked} />}
               {view === 'check' && (
@@ -294,8 +294,16 @@ export function Workspace({
               {view === 'more' && (
                 <>
                   <header className="page-heading"><h1>Settings and more</h1></header>
-                  {([['meds', 'Medication & Movement'], ['appointments', 'Appointment calendar'], ['talk', 'Talk to Tendline'], ['sleep', 'Sleep log'], ['settings', 'Settings and backup']] as const).map(([id, label]) => (
+                  {([['meds', 'Medicine schedule'], ['appointments', 'Appointments'], ['sleep', 'Sleep journal'], ['talk', 'Say it in your own words'], ['settings', 'Names, backup and privacy']] as const).map(([id, label]) => (
                     <button key={id} className="row-link" onClick={() => go(id)}><strong>{label}</strong></button>
+                  ))}
+                  <h2>What do you want to keep track of?</h2>
+                  <p className="field-hint">Turn off anything you don’t need. You can change this any time.</p>
+                  {([['meds', 'Medicine'], ['sleep', 'Sleep'], ['meals', 'Meals'], ['bowel', 'Bowel movements']] as const).map(([key, label]) => (
+                    <label className="pick wide" key={key}>
+                      <input type="checkbox" checked={n.tracking[key] !== false} onChange={(e) => void save({ ...n, tracking: { ...n.tracking, [key]: e.target.checked } }, `${label} ${e.target.checked ? 'shown' : 'hidden'}`)} />
+                      <span>{label}</span>
+                    </label>
                   ))}
                   <h2>Accessibility</h2>
                   <label className="field">

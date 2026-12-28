@@ -10,6 +10,7 @@ import {
   type Entry,
   type NightEntry,
 } from './model';
+import { adherence } from './schedule';
 export interface Metric {
   label: string;
   type: 'average' | 'nights' | 'events';
@@ -215,6 +216,9 @@ export function reportText(n: Notebook, r: ReturnType<typeof visitReport>) {
         );
     });
   }
+  const meds = adherence(n, r.start, r.end);
+  if (meds.planned)
+    lines.push('', `MEDICINE: ${meds.taken} of ${meds.planned} planned doses marked taken, ${meds.skipped} marked skipped, ${meds.unmarked} not marked (not marked does not mean missed).`);
   const moments = n.entries
     .flatMap((e) => (e.kind === 'moment' && entryDay(e) >= r.start && entryDay(e) <= r.end ? [e] : []))
     .sort((a, b) => a.t.localeCompare(b.t));

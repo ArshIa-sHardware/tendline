@@ -78,10 +78,10 @@ export function exampleState(): Notebook {
           note: i === 2 ? "Kicked hard around 2 AM. He didn't remember it in the morning." : '',
         },
       });
-    if (i === 0) continue; // today: only morning so far
     for (const [hh, mm] of doses) {
       const t = new Date(d);
       t.setHours(hh, mm + Math.round(rnd() * 20));
+      if (t.getTime() > Date.now() - 30 * 60000) continue; // leave the next dose for the tester
       s.entries.push({
         id: uid(),
         kind: 'dose',
@@ -164,6 +164,7 @@ export function exampleState(): Notebook {
     }
   }
   s.priorities = ['Cooking', 'Time with family'];
+  s.schedule = [{ id: uid(), name: 'Carbidopa-levodopa', amount: '1 tablet', times: ['07:30', '11:30', '15:30', '19:30'] }];
   // Fictional moments for earlier today (never in the future).
   const minutesAgo = (m: number) => {
     const floor = new Date();
@@ -178,5 +179,7 @@ export function exampleState(): Notebook {
     sample(150, 'pd', { experiences: ['Freezing'], tone: 'hard', words: 'My left foot stuck while turning in the kitchen.', impact: 'Had to stop and start again', priority: 'Cooking' }),
     sample(45, 'cp', { tone: 'good', words: 'We made lunch together and he chopped the vegetables.', priority: 'Cooking' }),
   );
+  // Nothing in the example may be dated in the future.
+  s.entries = s.entries.filter((x) => x.kind === 'night' || Date.parse(x.t) <= Date.now());
   return s;
 }

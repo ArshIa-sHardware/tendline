@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Copy, Download } from 'lucide-react';
 import { dayKey, fmtClock, fmtDate, type Notebook } from '../lib/model';
 import { metricValue, reportText, visitReport } from '../lib/report';
+import { adherence } from '../lib/schedule';
+import { nameFor } from '../lib/model';
 import { download } from '../lib/export';
 export function Visit({
   notebook,
@@ -66,6 +68,26 @@ export function Visit({
         only. Missing notes do not mean symptoms were absent.
       </p>
       <div className="stack report-document">
+        {(() => {
+          const changed = report.metrics.filter((m) => m.change === 'more' || m.change === 'less');
+          const same = report.metrics.filter((m) => m.change === 'same');
+          const meds = adherence(notebook, report.start, report.end);
+          const partner = notebook.entries.filter((e) => e.who === 'cp' && e.kind === 'moment' && e.t.slice(0, 10) >= report.start).length;
+          return (
+            <section className="summary-card" aria-label="Summary">
+              <h2>What changed</h2>
+              {changed.length ? (
+                <ul>{changed.slice(0, 4).map((m) => <li key={m.label}><strong>{m.change === 'more' ? 'More' : 'Less'}:</strong> {m.label.toLowerCase()}</li>)}</ul>
+              ) : <p className="muted">No clear changes in what was recorded.</p>}
+              {changed.length > 4 && <p className="muted">And {changed.length - 4} more in the full note.</p>}
+              {same.length > 0 && (<><h2>Stayed about the same</h2><p>{same.map((m) => m.label).join(', ')}</p></>)}
+              {meds.planned > 0 && (
+                <><h2>Medicine</h2><p>{meds.taken} of {meds.planned} planned doses marked taken. {meds.skipped > 0 && `${meds.skipped} marked skipped. `}{meds.unmarked > 0 && `${meds.unmarked} not marked, which does not mean missed.`}</p></>
+              )}
+              {partner > 0 && <p>{nameFor(notebook, 'cp')} added {partner} observations of their own.</p>}
+            </section>
+          );
+        })()}
         <button className="button primary big" onClick={() => void copy()}>
           <Copy size={20} /> Copy note for the doctor
         </button>
