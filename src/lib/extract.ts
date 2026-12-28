@@ -15,6 +15,7 @@ const RULES: [RegExp, string][] = [
   [/\b(cramp\w*)\b/i, 'Cramps or curling toes'],
   [/\b(button\w*|getting dressed)\b/i, 'Getting dressed'],
   [/\b(handwriting|writing)\b/i, 'Writing'],
+  [/\b(insomnia|(couldn'?t|can'?t|could not|cannot) (fall a|get to )?sleep|trouble sleeping|awake all night)\b/i, 'Insomnia'],
   [/\b(tired|exhausted|fatigue\w*|no energy)\b/i, 'Fatigue'],
   [/\b(sleepy|dozed|dozing|nodded off)\b/i, 'Daytime sleepiness'],
   [/\b(pain\w*|hurt\w*|ache\w*|aching)\b/i, 'Pain'],

@@ -30,8 +30,8 @@ export function Visit({
   return (
     <>
       <div className="page-heading">
-        <h1>Your visit brief</h1>
-        <p>What changed, what stayed the same, and what you’d like to ask.</p>
+        <h1>Your next visit</h1>
+        <p>Write your questions. The note is ready to copy.</p>
       </div>
       {notebook.appointments
         .filter((a) => a.date >= dayKey())
@@ -66,8 +66,12 @@ export function Visit({
         only. Missing notes do not mean symptoms were absent.
       </p>
       <div className="stack report-document">
-        <section className="card">
-          <h2>What your notes show</h2>
+        <button className="button primary big" onClick={() => void copy()}>
+          <Copy size={20} /> Copy note for the doctor
+        </button>
+        {status && <p role="status">{status}</p>}
+        <details className="fold">
+          <summary>What your notes show</summary>
           {!report.metrics.length && (
             <p className="muted">Add sleep notes and check-ins to start seeing patterns.</p>
           )}
@@ -122,7 +126,7 @@ export function Visit({
               </p>
             </details>
           )}
-        </section>
+        </details>
         {report.dozes > 0 && (
           <section className="card insight">
             <h2>Dozing and doses</h2>
@@ -160,11 +164,8 @@ export function Visit({
             Save questions
           </button>
         </section>
-        <section className="card">
-          <div className="section-heading between">
-            <h2>Your visit note</h2>
-            <span className="badge">Editable draft</span>
-          </div>
+        <details className="fold">
+          <summary>See and edit the full note</summary>
           <label className="sr-only" htmlFor="report">
             Visit note
           </label>
@@ -199,7 +200,7 @@ export function Visit({
             them in your notebook.
           </p>
           {status && <p role="status">{status}</p>}
-        </section>
+        </details>
       </div>
       <pre className="print-note">{text}</pre>
     </>

@@ -2255,3 +2255,48 @@ main section { border-top: 1px solid var(--line); padding-block: 0.9rem; }
 .pick.wide { margin-bottom: 0.5rem; }
 .app-shell.contrast { --ink: #000; --muted: #222; --line: #444; --accent: #0b3b2c; --bg: #fff; --surface: #fff; background: #fff; }
 .app-shell.calm * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+/* ---- calm pass: one line, few borders, lots of air ---- */
+:root, :root[data-theme='light'] { --bg: #fcfbf7; --surface: #fff; --surface-alt: #eef2ea; --ink: #17271f; --muted: #52625a; --accent: #1f4d3d; --accent-soft: #e6eee4; --line: #e3e6de; }
+.app-shell .topbar { display: flex; flex-direction: row; align-items: center; gap: 0.6rem; background: var(--bg); border: 0; padding: 0.8rem 1.2rem 0; min-height: 0; height: auto; }
+.who { display: inline-flex; background: var(--surface-alt); border-radius: 99px; padding: 3px; margin-right: auto; }
+.who button { min-height: 44px; min-width: 4.6rem; border: 0; background: none; border-radius: 99px; font: inherit; font-size: 0.9rem; color: var(--ink); }
+.who button[aria-pressed='true'] { background: var(--surface); font-weight: 600; box-shadow: 0 1px 3px #0002; }
+.app-shell .gear { min-width: 48px; min-height: 48px; background: none; border: 0; color: var(--ink); }
+.app-shell .demo-banner { background: none; border: 0; padding: 0; margin: 0 0 0.6rem; font-size: 0.75rem; color: var(--muted); }
+.app-shell .page-footer { display: none; }
+main section { border-top: 0; }
+.app-shell h1 { font-size: 2rem; font-weight: 500; letter-spacing: -0.01em; }
+.greeting p { margin: 0; color: var(--muted); }
+.button.big { border-radius: 16px; }
+.tendline { list-style: none; margin: 1.6rem 0; padding: 0; }
+.tendline li { position: relative; padding: 0 0 1.5rem 1.8rem; overflow-wrap: anywhere; }
+.tendline li::before { content: ''; position: absolute; left: 0.4rem; top: 0.6rem; bottom: -0.6rem; width: 2px; background: #b9c8b4; }
+.tendline li:last-child::before { display: none; }
+.tendline li::after { content: ''; position: absolute; left: 0.1rem; top: 0.4rem; width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 2px solid var(--accent); background: var(--bg); box-sizing: border-box; }
+.tendline li.good::after { background: var(--accent); }
+.tendline time, .tendline strong, .tendline span { display: block; }
+.tendline time { font-size: 0.8rem; color: var(--muted); }
+.tendline span { font-size: 0.9rem; color: var(--muted); }
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1.2rem; }
+.quick button { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-height: 72px; justify-content: center; border: 0; border-radius: 16px; background: var(--surface-alt); color: var(--ink); font: inherit; font-size: 0.85rem; }
+.browse { border: 0; padding: 0; margin: 0; min-width: 0; }
+.areas { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg); border-bottom: 1px solid var(--line); }
+.areas button { min-height: 56px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; color: var(--muted); }
+.areas button[aria-pressed='true'] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+.areas b { margin-left: 0.25rem; font-size: 0.75rem; background: var(--accent); color: #fff; border-radius: 99px; padding: 0 0.35rem; }
+.symptom { display: flex; align-items: center; gap: 1rem; min-height: 68px; padding: 0.6rem 0.4rem; border-bottom: 1px solid var(--line); cursor: pointer; }
+.symptom > span { flex: 1; } .symptom strong, .symptom small { display: block; } .symptom strong { font-weight: 600; } .symptom small { color: var(--muted); font-size: 0.82rem; line-height: 1.3; }
+.symptom input { appearance: none; flex: none; width: 30px; height: 30px; margin: 0; border: 2px solid #9aab9d; border-radius: 50%; display: grid; place-content: center; }
+.symptom input:checked { background: var(--accent); border-color: var(--accent); }
+.symptom input:checked::after { content: '✓'; color: #fff; font-size: 18px; line-height: 1; }
+.symptom:has(input:checked) { background: var(--accent-soft); }
+.symptom.good { margin-top: 1rem; }
+.savebar { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 3; padding-top: 0.5rem; }
+.savebar .button { margin: 0; box-shadow: 0 6px 20px #17271f40; }
+.fold { border-bottom: 1px solid var(--line); }
+.fold > summary { min-height: 56px; padding-top: 1rem; font-weight: 600; }
+.app-shell .report-document .card { box-shadow: none; border: 0; background: none; padding: 0.5rem 0; }
+.mobile-nav { grid-template-columns: repeat(4, 1fr) !important; }
+.app-shell .report-document { border: 0; background: none; box-shadow: none; padding: 0; }
+.visit-controls + .fine-print { font-size: 0.75rem; }

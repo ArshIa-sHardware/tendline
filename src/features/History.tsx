@@ -41,16 +41,14 @@ export function History({ notebook, save, busy }: {
           <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>
         ))}
       </div>
+      <details className="more">
+        <summary>Search and trends</summary>
       <label className="find"><span><Search size={18} aria-hidden="true" /> Search</span>
         <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Symptom, medicine or name" />
       </label>
-      <details className="more">
-        <summary>Pick a day</summary>
         <label className="field">Day<input type="date" value={date} max={dayKey()} onChange={(e) => setDate(e.target.value)} /></label>
         {date && <button className="text-button" onClick={() => setDate('')}>Show all days</button>}
-      </details>
-      <details className="more">
-        <summary>Trends from your records</summary>
+        <h2>Trends</h2>
         <label className="field">Show<select value={symptom} onChange={(e) => setSymptom(e.target.value)}>{recorded.map((r) => <option key={r}>{r}</option>)}</select></label>
         <p className="field-hint">Times recorded each day. A zero means none recorded, not none happened. Tap a day to see the records.</p>
         <div className="bars">

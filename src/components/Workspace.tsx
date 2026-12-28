@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  BarChart3,
-  Ellipsis,
+  BookOpen,
   Home as HomeIcon,
   CalendarDays,
   Settings as SettingsIcon,
   LogOut,
-  Cloud,
   RefreshCw,
   Plus,
 } from 'lucide-react';
@@ -17,9 +15,8 @@ import { Talk } from '../features/Talk';
 import { Meds } from '../features/Meds';
 import { History } from '../features/History';
 import { Brand } from './Brand';
-import { IdentitySwitch } from './Identity';
 import { useNotebook } from '../hooks/useNotebook';
-import { type Notebook as NotebookData, type Who } from '../lib/model';
+import { type Notebook as NotebookData, type Who, nameFor } from '../lib/model';
 import { backup } from '../lib/export';
 import { clearCache } from '../lib/repository';
 import { supabase } from '../lib/supabase';
@@ -45,10 +42,9 @@ export type View =
   | 'settings';
 const nav = [
   { id: 'home', label: 'Today', icon: HomeIcon },
-  { id: 'record', label: 'Log', icon: Plus },
-  { id: 'notebook', label: 'History', icon: BarChart3 },
-  { id: 'visit', label: 'Visits', icon: CalendarDays },
-  { id: 'more', label: 'More', icon: Ellipsis },
+  { id: 'record', label: 'Add', icon: Plus },
+  { id: 'notebook', label: 'History', icon: BookOpen },
+  { id: 'visit', label: 'Visit', icon: CalendarDays },
 ] as const;
 export function Workspace({
   owner,
@@ -175,30 +171,22 @@ export function Workspace({
       </aside>
       <div className="app-content">
         <header className="topbar">
-          <span className="workspace-label">Your care journal</span>
-          {n && ['home', 'record', 'talk', 'meds', 'sleep', 'medication', 'check'].includes(view) && (
-            <IdentitySwitch
-              notebook={n}
-              who={who}
-              onChange={(w) => {
-                setWho(w);
-                setUndo(null);
-              }}
-            />
+          {n && (
+            <div className="who" role="group" aria-label="Who is adding">
+              {(['pd', 'cp'] as const).map((w) => (
+                <button key={w} aria-pressed={who === w} onClick={() => { setWho(w); setUndo(null); }}>
+                  {nameFor(n, w)}
+                </button>
+              ))}
+            </div>
           )}
-          <span className={`save-status ${store.pending ? 'pending' : ''}`} role="status">
-            <Cloud size={17} />
-            {status}
-          </span>
+          {!demo && <span className="save-status" role="status">{status}</span>}
+          <button className="icon-button gear" aria-label="Settings and more" onClick={() => go('more')}>
+            <SettingsIcon size={24} />
+          </button>
           {!demo && (
-            <button
-              className="mobile-account icon-button"
-              aria-label={demo ? 'Exit example' : 'Sign out'}
-              disabled={store.busy}
-              onClick={() => void logout()}
-            >
-              <LogOut size={18} />
-              <span>{demo ? 'Exit example' : 'Sign out'}</span>
+            <button className="icon-button" aria-label="Sign out" disabled={store.busy} onClick={() => void logout()}>
+              <LogOut size={20} />
             </button>
           )}
         </header>
@@ -206,7 +194,7 @@ export function Workspace({
           {demo && (
             <div className="demo-banner">
               <span>
-                <strong>Demo mode.</strong> Made-up notes only. Please don’t type real health details. Reloading resets it.
+                Demo with made-up notes. Please don’t enter real health details.
               </span>
               {!import.meta.env.VITE_DEMO_ONLY && <button onClick={exitDemo}>Sign in →</button>}
             </div>
@@ -278,7 +266,7 @@ export function Workspace({
             </div>
           ) : (
             <>
-              {['sleep', 'check', 'medication', 'laxative'].includes(view) && (
+              {['check', 'laxative'].includes(view) && (
                 <RecordNav view={view} go={go} />
               )}
               {view === 'record' && (
@@ -295,7 +283,7 @@ export function Workspace({
                   busy={locked}
                 />
               )}
-              {view === 'home' && <Home notebook={n} who={who} go={go} save={save} busy={locked} />}
+              {view === 'home' && <Home notebook={n} who={who} go={go} />}
               {view === 'appointments' && <Appointments notebook={n} save={save} busy={locked} />}
               {view === 'sleep' && <Sleep notebook={n} who={who} save={save} busy={locked} />}
               {view === 'check' && (
@@ -305,7 +293,7 @@ export function Workspace({
               {view === 'meds' && <Meds notebook={n} who={who} save={save} busy={locked} go={go} />}
               {view === 'more' && (
                 <>
-                  <header className="page-heading"><h1>More</h1></header>
+                  <header className="page-heading"><h1>Settings and more</h1></header>
                   {([['meds', 'Medication & Movement'], ['appointments', 'Appointment calendar'], ['talk', 'Talk to Tendline'], ['sleep', 'Sleep log'], ['settings', 'Settings and backup']] as const).map(([id, label]) => (
                     <button key={id} className="row-link" onClick={() => go(id)}><strong>{label}</strong></button>
                   ))}
@@ -364,7 +352,7 @@ export function Workspace({
       </nav>
       {notice && (
         <div className="toast" role="status">
-          <span>{notice}</span>
+          <span>{notice === 'Moment saved' ? 'Saved' : notice}</span>
           {undo && (
             <button
               disabled={locked}

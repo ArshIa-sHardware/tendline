@@ -91,7 +91,11 @@ export function Talk({ notebook, who, save, busy }: {
           <label className="field">Time<input type="time" value={draft.time} onChange={(e) => setDraft({ ...draft, time: e.target.value })} /></label>
           <label className="field">What was happening<input value={draft.context} onChange={(e) => setDraft({ ...draft, context: e.target.value })} /></label>
           <label className="field">How it affected you<input value={draft.impact} onChange={(e) => setDraft({ ...draft, impact: e.target.value })} /></label>
-          <ExperiencePicker value={draft.experiences} onChange={(experiences) => setDraft({ ...draft, experiences })} />
+          <p><strong>Symptoms:</strong> {draft.experiences.join(', ') || 'none picked'}</p>
+          <details className="more">
+            <summary>Change symptoms</summary>
+            <ExperiencePicker value={draft.experiences} onChange={(experiences) => setDraft({ ...draft, experiences })} />
+          </details>
           {error && <p className="form-error" role="alert">{error}</p>}
           <button className="button primary big" disabled={busy} onClick={() => void confirm()}>Yes, save this</button>
           <button className="button secondary big" onClick={() => { setDraft(emptyDraft()); setStep('start'); setLines([{ from: 'app', text: ASK.start }]); setError(''); }}>Start over</button>
