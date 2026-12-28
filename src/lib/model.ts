@@ -85,6 +85,7 @@ export const KIND_LABEL = {
   doze: 'Dozed off',
   bm: 'Bowel movement',
   lax: 'Took a laxative',
+  moment: 'Moment',
 };
 export const pad = (n: number) => String(n).padStart(2, '0');
 export const dayKey = (d = new Date()) =>
@@ -147,7 +148,24 @@ export const medicationDetailsSchema = z.object({
   amount: z.string().trim().min(1).max(100),
   note: z.string().max(1000).optional(),
 });
+export const momentSchema = z.object({
+  ...common,
+  kind: z.literal('moment'),
+  t: z.iso.datetime({ offset: true }),
+  recordedAt: z.iso.datetime({ offset: true }),
+  source: z.enum(['touch', 'text']),
+  experiences: z.array(z.string().max(100)).max(60),
+  tone: z.enum(['', 'good', 'neutral', 'hard']),
+  words: z.string().max(5000),
+  context: z.string().max(500),
+  impact: z.string().max(500),
+  severity: z.enum(['', 'Mild', 'Moderate', 'Severe']),
+  medState: z.enum(['', 'On', 'Off', 'Mixed', 'Unsure']),
+  priority: z.string().max(100),
+});
+export type MomentEntry = z.infer<typeof momentSchema>;
 export const entrySchema = z.discriminatedUnion('kind', [
+  momentSchema,
   z.object({ ...common, kind: z.literal('night'), date: dateSchema, data: dataSchema }),
   z.object({
     ...common,
@@ -189,7 +207,11 @@ export const notebookSchema = z
     entries: z.array(entrySchema).max(50000),
     appointments: z.array(appointmentSchema).max(5000).default([]),
     questions: z.string().max(50000).default(''),
+    priorities: z.array(z.string().max(100)).max(20).default([]),
     larger: z.boolean().default(false),
+    highContrast: z.boolean().optional(),
+    reduceMotion: z.boolean().optional(),
+    readAloud: z.boolean().optional(),
     textScale: z.union([z.literal(100), z.literal(125), z.literal(150), z.literal(200)]).optional(),
     example: z.boolean().default(false),
     started: z.boolean().default(true),
@@ -231,6 +253,7 @@ export const freshState = (): Notebook => ({
   entries: [],
   appointments: [],
   questions: '',
+  priorities: [],
   larger: false,
   example: false,
   started: true,
@@ -262,6 +285,18 @@ export function parseBackup(input: unknown): Notebook {
   return { ...n, example: false, started: true, show: { ...freshState().show, ...n.show } };
 }
 export function summarize(e: Entry): string {
+  if (e.kind === 'moment')
+    return [
+      e.experiences.join(', '),
+      e.words && `“${e.words}”`,
+      e.context && `Happening: ${e.context}`,
+      e.impact && `Effect: ${e.impact}`,
+      e.severity,
+      e.medState && `Medicine felt: ${e.medState}`,
+      e.priority && `Matters: ${e.priority}`,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   if (e.kind !== 'night' && e.kind !== 'check')
     return e.medication
       ? `${e.medication.name}${e.medication.strength ? ` (${e.medication.strength})` : ''} · ${e.medication.amount}${e.medication.note ? ` · ${e.medication.note}` : ''}`

@@ -39,6 +39,7 @@
     "typescript": "~5.9.2",
     "vite": "^7.1.0",
     "vite-plugin-pwa": "^1.0.3",
+    "vite-plugin-singlefile": "^2.3.4",
     "vitest": "^4.1.12"
   }
 }

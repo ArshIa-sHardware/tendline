@@ -215,6 +215,15 @@ export function reportText(n: Notebook, r: ReturnType<typeof visitReport>) {
         );
     });
   }
+  const moments = n.entries
+    .flatMap((e) => (e.kind === 'moment' && entryDay(e) >= r.start && entryDay(e) <= r.end ? [e] : []))
+    .sort((a, b) => a.t.localeCompare(b.t));
+  if (moments.length) {
+    lines.push('', 'MOMENTS');
+    moments.forEach((e) =>
+      lines.push(`- ${fmtDate(entryDay(e))} ${fmtTime(e.t)}, ${nameFor(n, e.who)}: ${summarize(e)}`),
+    );
+  }
   for (const who of ['pd', 'cp'] as const) {
     lines.push('', `IN ${nameFor(n, who).toUpperCase()}'S WORDS`);
     r.notes

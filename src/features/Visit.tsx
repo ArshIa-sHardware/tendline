@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Copy, Download } from 'lucide-react';
-import { dayKey, fmtDate, type Notebook } from '../lib/model';
+import { dayKey, fmtClock, fmtDate, type Notebook } from '../lib/model';
 import { metricValue, reportText, visitReport } from '../lib/report';
 import { download } from '../lib/export';
 export function Visit({
@@ -33,6 +33,15 @@ export function Visit({
         <h1>Your visit brief</h1>
         <p>What changed, what stayed the same, and what you’d like to ask.</p>
       </div>
+      {notebook.appointments
+        .filter((a) => a.date >= dayKey())
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+        .slice(0, 1)
+        .map((a) => (
+          <div className="visit-card" key={a.id}>
+            <span><strong>{a.title}</strong><span>{fmtDate(a.date)} {a.time && fmtClock(a.time)}</span></span>
+          </div>
+        ))}
       <div className="visit-controls">
         <div className="segmented" aria-label="Report period">
           {[7, 14, 28].map((n) => (

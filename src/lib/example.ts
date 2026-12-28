@@ -1,4 +1,4 @@
-import { freshState, addDays, dayKey, pad, type Notebook } from './model';
+import { freshState, addDays, dayKey, pad, type Notebook, type MomentEntry } from './model';
 const uid = () => crypto.randomUUID();
 export function exampleState(): Notebook {
   const s = freshState();
@@ -85,6 +85,7 @@ export function exampleState(): Notebook {
       s.entries.push({
         id: uid(),
         kind: 'dose',
+        medication: { name: 'Carbidopa-levodopa', amount: '1 tablet' },
         who: rnd() > 0.5 ? 'pd' : 'cp',
         t: t.toISOString(),
       });
@@ -162,5 +163,20 @@ export function exampleState(): Notebook {
       });
     }
   }
+  s.priorities = ['Cooking', 'Time with family'];
+  // Fictional moments for earlier today (never in the future).
+  const minutesAgo = (m: number) => {
+    const floor = new Date();
+    floor.setHours(0, 0, 0, 0);
+    return new Date(Math.max(floor.getTime(), Date.now() - m * 60000)).toISOString();
+  };
+  const sample = (ago: number, who: 'pd' | 'cp', rest: Partial<MomentEntry>): MomentEntry => ({
+    id: uid(), kind: 'moment', who, t: minutesAgo(ago), recordedAt: minutesAgo(ago), source: 'touch',
+    experiences: [], tone: '', words: '', context: '', impact: '', severity: '', medState: '', priority: '', ...rest,
+  });
+  s.entries.push(
+    sample(150, 'pd', { experiences: ['Freezing'], tone: 'hard', words: 'My left foot stuck while turning in the kitchen.', impact: 'Had to stop and start again', priority: 'Cooking' }),
+    sample(45, 'cp', { tone: 'good', words: 'We made lunch together and he chopped the vegetables.', priority: 'Cooking' }),
+  );
   return s;
 }

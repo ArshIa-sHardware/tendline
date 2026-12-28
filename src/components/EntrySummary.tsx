@@ -1,5 +1,22 @@
 import { Q, KIND_LABEL, fmtClock, type Entry, type QuestionKey } from '../lib/model';
 export function EntrySummary({ entry, compact = false }: { entry: Entry; compact?: boolean }) {
+  if (entry.kind === 'moment')
+    return (
+      <div className="moment">
+        <h3>
+          {entry.experiences.join(', ') || 'A moment'}
+          {entry.tone && <span className="tone"> ({{ good: 'good', neutral: 'okay', hard: 'hard' }[entry.tone]})</span>}
+        </h3>
+        {entry.words && <p className="narrative">“{entry.words}”</p>}
+        {[
+          ['Happening', entry.context],
+          ['Effect', entry.impact],
+          ['How much', entry.severity],
+          ['Medicine felt', entry.medState],
+          ['Matters to me', entry.priority],
+        ].map(([k, v]) => v && <p key={k}><strong>{k}:</strong> {v}</p>)}
+      </div>
+    );
   if (entry.kind !== 'night' && entry.kind !== 'check')
     return entry.medication ? (
       <div>

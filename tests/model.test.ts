@@ -13,7 +13,7 @@ describe('legacy compatibility and validation', () => {
     expect(restored.questions).toEqual(n.questions);
     expect(restored.example).toBe(false);
     expect(new Set(restored.entries.map((e) => e.kind))).toEqual(
-      new Set(['night', 'check', 'dose', 'doze', 'bm', 'lax']),
+      new Set(['night', 'check', 'dose', 'doze', 'bm', 'lax', 'moment']),
     );
   });
   it('fills defaults on compatible old raw notebooks', () => {

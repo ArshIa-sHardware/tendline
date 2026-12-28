@@ -1,132 +1,87 @@
-import { ArrowUpRight, Plus, ArrowRight } from 'lucide-react';
-import { dayKey, entryDay, fmtTime, fmtDay, nameFor, type Notebook, type Who } from '../lib/model';
+import { useState } from 'react';
+import { ArrowRight, CalendarDays, MessageCircle, Plus } from 'lucide-react';
+import { dayKey, entryDay, fmtClock, fmtTime, parseKey, nameFor, type Notebook, type Who } from '../lib/model';
 import type { View } from '../components/Workspace';
-import { RecordNav } from '../components/RecordNav';
-import { Identity } from '../components/Identity';
-import { EntrySummary } from '../components/EntrySummary';
-export function Home({
-  notebook,
-  who,
-  go,
-}: {
+import { describe } from '../components/entryMeta';
+import { PRIORITIES } from '../lib/catalogue';
+
+export function Home({ notebook, who, go, save, busy }: {
   notebook: Notebook;
   who: Who;
   go: (v: View) => void;
+  save: (n: Notebook, message: string) => Promise<boolean>;
+  busy: boolean;
 }) {
   const today = dayKey();
-  const sleep = notebook.entries.find(
-    (e) => e.kind === 'night' && e.date === today && e.who === who,
-  );
-  const recent = [...notebook.entries]
-    .filter((e) => e.kind !== 'night')
-    .sort((a, b) => ('t' in b ? b.t : '').localeCompare('t' in a ? a.t : ''))
-    .slice(0, 3);
+  const hour = new Date().getHours();
+  const [editing, setEditing] = useState(false);
+  const timeline = notebook.entries
+    .flatMap((e) => (e.kind !== 'night' && entryDay(e) === today ? [e] : []))
+    .sort((a, b) => a.t.localeCompare(b.t));
   const next = [...notebook.appointments]
     .filter((a) => a.date >= today)
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
+  const short = (d: string) => parseKey(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const toggle = (p: string) =>
+    void save(
+      { ...notebook, priorities: notebook.priorities.includes(p) ? notebook.priorities.filter((x) => x !== p) : [...notebook.priorities, p] },
+      'Updated what matters to you',
+    );
   return (
     <>
-      <header className="page-heading home-heading">
-        <div>
-          <p className="date-heading">{fmtDay(today)}</p>
-          <h1>The days between visits.</h1>
-          <p>Your observations, together in one place.</p>
-        </div>
-        <button className="button primary" onClick={() => go('record')}>
-          <Plus size={20} /> Record an observation
-        </button>
+      <header className="page-heading greeting">
+        <h1>{hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'},<br />{nameFor(notebook, who)}</h1>
+        <p>{short(today)}</p>
       </header>
-      <RecordNav view="home" go={go} />
-      <div className="overview">
-        <section className="sleep-overview">
-          <div className="section-heading between">
-            <h2>Last night’s sleep</h2>
-            <span className="section-caption">Sleep</span>
+      <button className="button primary big" onClick={() => go('record')}><Plus size={26} /> Record a Moment</button>
+
+      <h2>Your Day So Far</h2>
+      {timeline.length ? (
+        <ol className="timeline">
+          {timeline.map((e) => {
+            const { Icon, title, detail } = describe(e, notebook);
+            return (
+              <li key={e.id}>
+                <time dateTime={e.t}>{fmtTime(e.t)}</time>
+                <div className={e.kind === 'moment' && e.tone === 'good' ? 'item good' : 'item'}>
+                  <Icon size={24} aria-hidden="true" />
+                  <div><strong>{title}</strong><span>{detail}</span></div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="muted">Nothing recorded yet today. That does not mean nothing happened.</p>
+      )}
+      <button className="button secondary center" onClick={() => go('notebook')}>View Full Timeline <ArrowRight size={20} /></button>
+
+      <button className="visit-card" onClick={() => go('appointments')}>
+        <CalendarDays size={28} aria-hidden="true" />
+        <span>
+          <strong>{next ? 'Next Neurology Visit' : 'Add your next visit'}</strong>
+          {next && <span>{short(next.date)}{next.time && ` · ${fmtClock(next.time)}`}</span>}
+        </span>
+        <ArrowRight size={22} aria-hidden="true" />
+      </button>
+      <button className="button secondary big" onClick={() => go('talk')}><MessageCircle size={22} /> Talk to Tendline</button>
+
+      <section className="matters">
+        <h2>What matters to me</h2>
+        {editing ? (
+          <div className="pick-grid">
+            {PRIORITIES.map((p) => (
+              <label className="pick" key={p}>
+                <input type="checkbox" disabled={busy} checked={notebook.priorities.includes(p)} onChange={() => toggle(p)} />
+                <span>{p}</span>
+              </label>
+            ))}
           </div>
-          <Identity notebook={notebook} who={who} />
-          <p className="field-hint sleep-source">
-            {notebook.example
-              ? 'Fictional example, entered through Log sleep.'
-              : 'From the sleep log for this morning.'}
-          </p>
-          {sleep ? (
-            <EntrySummary entry={sleep} compact />
-          ) : (
-            <div className="sleep-empty">
-              <p>A place for how the night went.</p>
-              <span>Record what you remember. Every question is optional.</span>
-            </div>
-          )}
-          <button className="text-button" onClick={() => go('sleep')}>
-            {sleep ? 'Edit sleep log' : 'Log sleep'}
-            <ArrowRight size={20} />
-          </button>
-        </section>
-        <aside className="visit-overview">
-          <div className="section-heading between">
-            <h2>Looking ahead</h2>
-            <ArrowUpRight size={23} />
-          </div>
-          {next ? (
-            <>
-              <time dateTime={next.date} className="visit-date">
-                {fmtDay(next.date)}
-              </time>
-              <h3>{next.title}</h3>
-              <p>
-                {next.time || 'Time to be arranged'}
-                {next.location && ` · ${next.location}`}
-              </p>
-              {next.notes && <p className="visit-preparation">{next.notes}</p>}
-            </>
-          ) : (
-            <>
-              <h3>Your next conversation</h3>
-              <p>Keep appointments and questions ready for your care team.</p>
-            </>
-          )}
-          <button className="button secondary" onClick={() => go('visit')}>
-            Prepare a visit note
-          </button>
-          <button className="text-button" onClick={() => go('appointments')}>
-            Open calendar <ArrowRight size={18} />
-          </button>
-        </aside>
-      </div>
-      <section className="recent">
-        <div className="section-heading between">
-          <div>
-            <h2>From your journal</h2>
-            <p className="muted">Recent moments, in the words of each person.</p>
-          </div>
-          <button className="text-button" onClick={() => go('notebook')}>
-            View journal <ArrowRight size={18} />
-          </button>
-        </div>
-        {recent.length ? (
-          recent.map((e) => (
-            <article className="journal-preview" key={e.id}>
-              <div className="preview-meta">
-                <time>
-                  {entryDay(e) === today ? 'Today' : fmtDay(entryDay(e))}
-                  <strong>{'t' in e ? fmtTime(e.t) : ''}</strong>
-                </time>
-                <Identity notebook={notebook} who={e.who} compact />
-              </div>
-              <EntrySummary entry={e} compact />
-            </article>
-          ))
         ) : (
-          <div className="empty">
-            <h3>No daytime observations yet</h3>
-            <p>A dose, a symptom, or a few words is enough to start.</p>
-          </div>
+          <p>{notebook.priorities.join(' · ') || 'What are you hoping to keep doing?'}</p>
         )}
+        <button className="text-button" onClick={() => setEditing((v) => !v)}>{editing ? 'Done' : 'Change'}</button>
       </section>
-      <p className="quiet-context">
-        Recording as {nameFor(notebook, who)}. Change the name at the top to add the other person’s
-        perspective.
-      </p>
     </>
   );
 }
