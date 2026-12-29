@@ -12,6 +12,7 @@ import { Medication } from '../features/Medication';
 import { RecordNav } from './RecordNav';
 import { RecordMoment } from '../features/RecordMoment';
 import { Talk } from '../features/Talk';
+import { Welcome } from '../features/Welcome';
 import { Meds } from '../features/Meds';
 import { History } from '../features/History';
 import { Brand } from './Brand';
@@ -264,6 +265,16 @@ export function Workspace({
                 Try again
               </button>
             </div>
+          ) : !demo && !n.names.pd.trim() ? (
+            <Welcome
+              notebook={n}
+              save={save}
+              busy={locked}
+              onDone={(role, addMeds) => {
+                setWho(role);
+                go(addMeds ? 'meds' : 'home');
+              }}
+            />
           ) : (
             <>
               {['check', 'laxative'].includes(view) && (

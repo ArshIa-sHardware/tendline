@@ -199,15 +199,8 @@ export function AuthScreen({
               )}
             </div>
           )}
-          <div className="auth-divider">
-            <span>Take a look first</span>
-          </div>
-          <button className="button secondary full" onClick={onDemo}>
-            Try Demo mode
-          </button>
           <p className="fine-print">
-            <ShieldCheck size={16} /> Your account’s notebook is private. Demo mode contains
-            fictional notes.
+            <ShieldCheck size={16} /> Your notebook is private to your account.
           </p>
         </div>
       </section>
