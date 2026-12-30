@@ -2,6 +2,10 @@
 
 A Parkinson’s care companion. The current design replaces the earlier Bedside Notebook interface. See `DESIGN.md` for the system, research rationale and verification limits.
 
+![tendline home screen in demo mode](docs/screenshot.png)
+
+*The Today screen in demo mode. All names and entries are fictional.*
+
 
 A React + TypeScript + Vite app for sleep, medication timing, symptoms, and care-partner observations, with Supabase Auth and a private cloud notebook for each account.
 
@@ -147,3 +151,7 @@ Supabase can be configured after reviewing the design. Until then, choose **Expl
 Home and each recording screen expose Log sleep, Log symptoms and Log medication. Medication doses require a name and amount, with optional label strength and notes. Recently recorded names can be reused, but the amount must be entered each time. Laxatives retain their separate tracking category. Legacy unnamed doses remain clearly unspecified; no medicine details are invented. Named doses appear in the journal, CSV and visit report.
 
 The author selector attributes a record within one account; it is not account switching or caregiver authorization. Separate caregiver invitations remain future work. Example sleep records are fictional and now labeled at their source. Theme follows the device by default, with neutral dark surfaces and a manual preference in Settings. Display dates use MM/DD/YYYY and sleep summaries use AM/PM.
+
+## License
+
+Copyright 2026 Arshia Sharda. Licensed under the Apache License, Version 2.0. See the `LICENSE` file. The bundled fonts and the calendar library keep their own licenses in `licenses/`.
